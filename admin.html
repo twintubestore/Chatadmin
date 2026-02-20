@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chat-container {
+            width: 380px;
+            height: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: #4f46e5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chat-header h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message {
+            max-width: 80%;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+            word-wrap: break-word;
+        }
+        
+        .message.sent {
+            background: #4f46e5;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.received {
+            background: white;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .message .sender {
+            font-size: 11px;
+            margin-bottom: 3px;
+            opacity: 0.7;
+            font-weight: bold;
+        }
+        
+        .message .time {
+            font-size: 10px;
+            margin-top: 3px;
+            opacity: 0.7;
+            text-align: right;
+        }
+        
+        /* Style untuk file attachment */
+        .file-attachment {
+            margin-top: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .file-attachment img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .file-attachment img:hover {
+            opacity: 0.8;
+        }
+        
+        .file-attachment .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .file-attachment .file-info:hover {
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .file-icon {
+            font-size: 24px;
+        }
+        
+        .file-details {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+        
+        .file-size {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+        
+        .chat-input {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f5f5;
+            border-radius: 25px;
+            padding: 5px;
+        }
+        
+        .input-wrapper input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .attach-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .attach-btn:hover {
+            background: #d0d0d0;
+        }
+        
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: #4f46e5;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:hover {
+            background: #4338ca;
+            transform: scale(1.1);
+        }
+        
+        .upload-progress {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4f46e5;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .login-container {
+            width: 380px;
+            height: 400px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+        
+        .login-container h2 {
+            color: #4f46e5;
+            margin-bottom: 30px;
+        }
+        
+        .login-container input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .login-container button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 10px;
+            background: #4f46e5;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .login-container button:hover {
+            background: #4338ca;
+        }
+        
+        /* Modal untuk preview gambar */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            cursor: pointer;
+        }
+        
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+    <div id="loginContainer" class="login-container">
+        <h2>Customer Login</h2>
+        <input type="text" id="customerName" placeholder="Masukkan nama Anda" required>
+        <button onclick="login()">Mulai Chat</button>
+    </div>
+    
+    <div id="chatContainer" class="chat-container" style="display: none;">
+        <div class="chat-header">
+            <h2 id="displayName">Customer Support</h2>
+            <p>Online</p>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+            <input type="file" id="fileInput" style="display: none;" onchange="uploadFile(this)">
+        </div>
+    </div>
+    
+    <div id="uploadProgress" class="upload-progress">
+        <span>Mengupload...</span>
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+    </div>
+    
+    <div id="imageModal" class="modal" onclick="this.style.display='none'">
+        <img id="modalImage" src="" alt="Preview">
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+    
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBT0ZBi7JMHkkJOyn_ZbTRvXfU69wNevFo",
+  authDomain: "projectstore-b05f4.firebaseapp.com",
+  databaseURL: "https://projectstore-b05f4-default-rtdb.firebaseio.com",
+  projectId: "projectstore-b05f4",
+  storageBucket: "projectstore-b05f4.firebasestorage.app",
+  messagingSenderId: "936399297794",
+  appId: "1:936399297794:web:53fa1b34acdb5b14b6761b",
+  measurementId: "G-VT4SVN3SEH"
+};
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const storage = firebase.storage();
+        
+        let currentUser = null;
+        let messagesRef = database.ref('messages');
+        
+        function login() {
+            const name = document.getElementById('customerName').value.trim();
+            if (name) {
+                currentUser = {
+                    name: name,
+                    role: 'customer',
+                    id: 'customer_' + Date.now()
+                };
+                
+                document.getElementById('displayName').textContent = `Halo, ${name}`;
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('chatContainer').style.display = 'flex';
+                
+                loadMessages();
+            } else {
+                alert('Masukkan nama Anda!');
+            }
+        }
+        
+        function loadMessages() {
+            messagesRef.limitToLast(50).on('child_added', (snapshot) => {
+                const message = snapshot.val();
+                displayMessage(message);
+            });
+        }
+        
+        function displayMessage(message) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            
+            const isSent = message.senderId === currentUser?.id;
+            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+            
+            const senderName = isSent ? 'Anda' : (message.senderName || 'Admin');
+            
+            const time = new Date(message.timestamp).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            let content = '';
+            
+            if (message.type === 'text') {
+                content = `<div class="text">${message.text}</div>`;
+            } else if (message.type === 'image') {
+                content = `
+                    <div class="file-attachment">
+                        <img src="${message.fileUrl}" alt="${message.fileName}" onclick="previewImage('${message.fileUrl}')">
+                        <div class="time">${time}</div>
+                    </div>
+                `;
+            } else if (message.type === 'file') {
+                const fileIcon = getFileIcon(message.fileName);
+                content = `
+                    <div class="file-attachment">
+                        <a href="${message.fileUrl}" target="_blank" class="file-info">
+                            <span class="file-icon">${fileIcon}</span>
+                            <div class="file-details">
+                                <div class="file-name">${message.fileName}</div>
+                                <div class="file-size">${formatFileSize(message.fileSize)}</div>
+                            </div>
+                        </a>
+                        <div class="time">${time}</div>
+                    </div>
+                `;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="sender">${senderName}</div>
+                ${content}
+            `;
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function getFileIcon(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            const icons = {
+                pdf: '📕', doc: '📘', docx: '📘',
+                xls: '📗', xlsx: '📗',
+                zip: '📦', rar: '📦',
+                mp3: '🎵', wav: '🎵',
+                mp4: '🎬', avi: '🎬',
+                txt: '📄'
+            };
+            return icons[ext] || '📎';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function previewImage(url) {
+            document.getElementById('modalImage').src = url;
+            document.getElementById('imageModal').style.display = 'block';
+        }
+        
+        function uploadFile(input) {
+            const file = input.files[0];
+            if (!file || !currentUser) return;
+            
+            // Tampilkan progress bar
+            document.getElementById('uploadProgress').style.display = 'flex';
+            
+            // Buat reference di storage
+            const fileName = `${Date.now()}_${file.name}`;
+            const storageRef = storage.ref(`chat-files/${fileName}`);
+            
+            // Upload file
+            const uploadTask = storageRef.put(file);
+            
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    // Progress
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    document.getElementById('progressFill').style.width = progress + '%';
+                },
+                (error) => {
+                    // Error
+                    console.error('Upload error:', error);
+                    alert('Gagal upload file: ' + error.message);
+                    document.getElementById('uploadProgress').style.display = 'none';
+                },
+                () => {
+                    // Sukses
+                    uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+                        const message = {
+                            type: file.type.startsWith('image/') ? 'image' : 'file',
+                            fileName: file.name,
+                            fileSize: file.size,
+                            fileUrl: downloadURL,
+                            senderId: currentUser.id,
+                            senderName: currentUser.name,
+                            senderRole: 'customer',
+                            timestamp: Date.now()
+                        };
+                        
+                        messagesRef.push(message);
+                        document.getElementById('uploadProgress').style.display = 'none';
+                        input.value = '';
+                    });
+                }
+            );
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (text && currentUser) {
+                const message = {
+                    type: 'text',
+                    text: text,
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    senderRole: 'customer',
+                    timestamp: Date.now()
+                };
+                
+                messagesRef.push(message);
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

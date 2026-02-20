@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Support Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Login Container */
+        .login-container {
+            width: 420px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #4f46e5;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #4f46e5;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .login-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Admin Panel */
+        .admin-container {
+            width: 1200px;
+            height: 800px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: #1a1a2e;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-profile {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-avatar {
+            width: 48px;
+            height: 48px;
+            background: #4f46e5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .admin-details h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .admin-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #10b981;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .search-box {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-box input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #4f46e5;
+            outline: none;
+        }
+
+        .customer-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .customer-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .customer-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .customer-item.active {
+            background: #4f46e5;
+        }
+
+        .customer-item-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .customer-info {
+            flex: 1;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .customer-time {
+            font-size: 11px;
+            opacity: 0.6;
+        }
+
+        .customer-lastmsg {
+            font-size: 12px;
+            opacity: 0.8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .unread-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .customer-chat-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .customer-chat-avatar {
+            width: 48px;
+            height: 48px;
+            background: #4f46e5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .customer-chat-details h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .customer-chat-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #10b981;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            max-width: 60%;
+            display: flex;
+            flex-direction: column;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            align-self: flex-end;
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent .message-content {
+            background: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.sender-info {
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .message.sent .sender-info {
+            text-align: right;
+            color: #999;
+        }
+
+        .message-time {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        /* File attachment styles */
+        .file-attachment {
+            margin-top: 8px;
+        }
+
+        .image-attachment {
+            max-width: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .image-attachment img {
+            width: 100%;
+            height: auto;
+            transition: transform 0.3s;
+        }
+
+        .image-attachment:hover img {
+            transform: scale(1.05);
+        }
+
+        .file-attachment-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s;
+        }
+
+        .message.sent .file-attachment-link {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .file-attachment-link:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .file-icon {
+            font-size: 28px;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        .file-size {
+            font-size: 11px;
+            opacity: 0.7;
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f0f0f0;
+            border-radius: 30px;
+            padding: 6px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .attach-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #666;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attach-btn:hover {
+            background: #d0d0d0;
+            transform: rotate(90deg);
+        }
+
+        .send-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 30px;
+            background: #4f46e5;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .send-btn:hover {
+            background: #4338ca;
+            transform: translateX(2px);
+        }
+
+        .send-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Empty State */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            gap: 16px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+        }
+
+        /* Upload Progress */
+        .upload-progress {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 16px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .progress-info {
+            min-width: 200px;
+        }
+
+        .progress-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4f46e5;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .cancel-upload {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .cancel-upload:hover {
+            color: #ef4444;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            cursor: pointer;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-header">
+            <h1>👋 Admin Dashboard</h1>
+            <p>Masuk untuk mengelola chat customer</p>
+        </div>
+        <div class="login-form">
+            <div class="input-group">
+                <label>Nama Admin</label>
+                <input type="text" id="adminName" placeholder="Masukkan nama Anda" value="Admin Support">
+            </div>
+            <div class="input-group">
+                <label>PIN (opsional)</label>
+                <input type="password" id="adminPin" placeholder="Masukkan PIN">
+            </div>
+            <button class="login-btn" onclick="login()">
+                <span>Masuk ke Dashboard</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-container" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="admin-profile">
+                <div class="admin-info">
+                    <div class="admin-avatar" id="adminAvatar">AS</div>
+                    <div class="admin-details">
+                        <h3 id="adminName">Admin Support</h3>
+                        <div class="admin-status">
+                            <span class="status-dot"></span>
+                            <span>Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchCustomer" placeholder="Cari customer..." onkeyup="filterCustomers()">
+            </div>
+
+            <div class="customer-list" id="customerList">
+                <!-- Customer list akan muncul di sini -->
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header" id="chatHeader" style="display: none;">
+                <div class="customer-chat-info">
+                    <div class="customer-chat-avatar" id="chatAvatar">C</div>
+                    <div class="customer-chat-details">
+                        <h2 id="selectedCustomerName">Pilih customer</h2>
+                        <div class="customer-chat-status">
+                            <span class="status-dot"></span>
+                            <span id="customerStatus">Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn" onclick="clearChat()" title="Hapus chat">🗑️</button>
+                    <button class="action-btn" onclick="refreshChat()" title="Refresh">🔄</button>
+                </div>
+            </div>
+
+            <div id="chatMessages" class="chat-messages"></div>
+            
+            <div id="emptyState" class="empty-state">
+                <div class="empty-state-icon">💬</div>
+                <div class="empty-state-text">Pilih customer dari daftar untuk memulai chat</div>
+            </div>
+
+            <div class="chat-input-container" id="chatInput" style="display: none;">
+                <div class="input-wrapper">
+                    <input type="text" id="messageInput" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <span>Kirim</span>
+                        <span>➤</span>
+                    </button>
+                </div>
+                <input type="file" id="fileInput" style="display: none;" onchange="uploadFile(this)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Progress -->
+    <div id="uploadProgress" class="upload-progress">
+        <div class="progress-info">
+            <div class="progress-label">
+                <span id="uploadFileName">Mengupload file...</span>
+                <span id="uploadPercentage">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+        <button class="cancel-upload" onclick="cancelUpload()">✕</button>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+        <span class="modal-close" onclick="document.getElementById('imageModal').style.display='none'">&times;</span>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Preview">
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBT0ZBi7JMHkkJOyn_ZbTRvXfU69wNevFo",
+  authDomain: "projectstore-b05f4.firebaseapp.com",
+  databaseURL: "https://projectstore-b05f4-default-rtdb.firebaseio.com",
+  projectId: "projectstore-b05f4",
+  storageBucket: "projectstore-b05f4.firebasestorage.app",
+  messagingSenderId: "936399297794",
+  appId: "1:936399297794:web:53fa1b34acdb5b14b6761b",
+  measurementId: "G-VT4SVN3SEH"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const storage = firebase.storage();
+
+        let currentAdmin = null;
+        let messagesRef = database.ref('messages');
+        let selectedCustomerId = null;
+        let customers = new Map();
+        let currentUploadTask = null;
+
+        function login() {
+            const name = document.getElementById('adminName').value.trim() || 'Admin Support';
+            const pin = document.getElementById('adminPin').value;
+            
+            currentAdmin = {
+                name: name,
+                role: 'admin',
+                id: 'admin_' + Date.now()
+            };
+
+            // Update avatar
+            const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            document.getElementById('adminAvatar').textContent = initials;
+            document.getElementById('adminName').textContent = name;
+
+            // Tampilkan panel admin
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'flex';
+
+            // Load data
+            loadMessages();
+            loadCustomers();
+        }
+
+        function loadMessages() {
+            messagesRef.limitToLast(100).on('child_added', (snapshot) => {
+                const message = snapshot.val();
+
+                // Update customer list
+                if (message.senderRole === 'customer' && !customers.has(message.senderId)) {
+                    customers.set(message.senderId, {
+                        id: message.senderId,
+                        name: message.senderName,
+                        lastMessage: getMessagePreview(message),
+                        lastTime: message.timestamp,
+                        unread: message.senderId !== selectedCustomerId ? 1 : 0
+                    });
+                    updateCustomerList();
+                } else if (message.senderRole === 'customer') {
+                    const customer = customers.get(message.senderId);
+                    if (customer) {
+                        customer.lastMessage = getMessagePreview(message);
+                        customer.lastTime = message.timestamp;
+                        if (message.senderId !== selectedCustomerId) {
+                            customer.unread = (customer.unread || 0) + 1;
+                        }
+                        updateCustomerList();
+                    }
+                }
+
+                // Display message if it belongs to selected customer
+                if (selectedCustomerId && 
+                    (message.senderId === selectedCustomerId || 
+                     (message.senderRole === 'admin' && message.recipientId === selectedCustomerId))) {
+                    displayMessage(message);
+                }
+            });
+        }
+
+        function getMessagePreview(message) {
+            if (message.type === 'text') {
+                return message.text.length > 30 ? message.text.substring(0, 30) + '...' : message.text;
+            } else if (message.type === 'image') {
+                return '📷 Gambar';
+            } else if (message.type === 'file') {
+                return '📎 File: ' + message.fileName;
+            }
+            return 'Pesan baru';
+        }
+
+        function loadCustomers() {
+            messagesRef.once('value', (snapshot) => {
+                snapshot.forEach((childSnapshot) => {
+                    const message = childSnapshot.val();
+                    if (message.senderRole === 'customer') {
+                        if (!customers.has(message.senderId)) {
+                            customers.set(message.senderId, {
+                                id: message.senderId,
+                                name: message.senderName,
+                                lastMessage: getMessagePreview(message),
+                                lastTime: message.timestamp,
+                                unread: 0
+                            });
+                        }
+                    }
+                });
+                updateCustomerList();
+            });
+        }
+
+        function filterCustomers() {
+            const searchTerm = document.getElementById('searchCustomer').value.toLowerCase();
+            const customerList = document.getElementById('customerList');
+            
+            const filteredCustomers = Array.from(customers.values())
+                .filter(c => c.name.toLowerCase().includes(searchTerm))
+                .sort((a, b) => b.lastTime - a.lastTime);
+
+            customerList.innerHTML = '';
+            
+            filteredCustomers.forEach(customer => {
+                const div = createCustomerElement(customer);
+                customerList.appendChild(div);
+            });
+        }
+
+        function createCustomerElement(customer) {
+            const div = document.createElement('div');
+            div.className = `customer-item ${selectedCustomerId === customer.id ? 'active' : ''}`;
+            div.onclick = () => selectCustomer(customer.id);
+
+            const time = new Date(customer.lastTime).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const initials = customer.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+
+            div.innerHTML = `
+                <div class="customer-item-content">
+                    <div class="customer-avatar">${initials}</div>
+                    <div class="customer-info">
+                        <div class="customer-name">
+                            <span>${customer.name}</span>
+                            <span class="customer-time">${time}</span>
+                        </div>
+                        <div class="customer-lastmsg">
+                            ${customer.lastMessage}
+                            ${customer.unread ? '<span class="unread-badge">' + customer.unread + '</span>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return div;
+        }
+
+        function updateCustomerList() {
+            filterCustomers();
+        }
+
+        function selectCustomer(customerId) {
+            selectedCustomerId = customerId;
+            const customer = customers.get(customerId);
+
+            // Reset unread count
+            customer.unread = 0;
+
+            // Update UI
+            document.getElementById('selectedCustomerName').textContent = customer.name;
+            document.getElementById('chatAvatar').textContent = 
+                customer.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('chatInput').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            
+            // Clear and load messages
+            document.getElementById('chatMessages').innerHTML = '';
+            
+            messagesRef.once('value', (snapshot) => {
+                snapshot.forEach((childSnapshot) => {
+                    const message = childSnapshot.val();
+                    if (message.senderId === customerId || 
+                        (message.senderRole === 'admin' && message.recipientId === customerId)) {
+                        displayMessage(message);
+                    }
+                });
+            });
+
+            updateCustomerList();
+            
+            // Scroll to bottom
+            setTimeout(() => {
+                const messagesDiv = document.getElementById('chatMessages');
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }, 100);
+        }
+
+        function displayMessage(message) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            
+            const isSent = message.senderRole === 'admin';
+            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+            
+            const time = new Date(message.timestamp).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            let content = '';
+
+            if (message.type === 'text') {
+                content = `<div class="message-content">${message.text}</div>`;
+            } else if (message.type === 'image') {
+                content = `
+                    <div class="message-content">
+                        <div class="file-attachment">
+                            <div class="image-attachment" onclick="previewImage('${message.fileUrl}')">
+                                <img src="${message.fileUrl}" alt="${message.fileName}">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (message.type === 'file') {
+                const fileIcon = getFileIcon(message.fileName);
+                content = `
+                    <div class="message-content">
+                        <div class="file-attachment">
+                            <a href="${message.fileUrl}" target="_blank" class="file-attachment-link">
+                                <span class="file-icon">${fileIcon}</span>
+                                <div class="file-details">
+                                    <div class="file-name">${message.fileName}</div>
+                                    <div class="file-size">${formatFileSize(message.fileSize)}</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            messageDiv.innerHTML = `
+                ${!isSent ? `<div class="sender-info">${message.senderName}</div>` : ''}
+                ${content}
+                <div class="message-time">${time}</div>
+            `;
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function getFileIcon(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            const icons = {
+                pdf: '📕', doc: '📘', docx: '📘',
+                xls: '📗', xlsx: '📗',
+                zip: '📦', rar: '📦',
+                mp3: '🎵', wav: '🎵',
+                mp4: '🎬', avi: '🎬',
+                txt: '📄', jpg: '🖼️', jpeg: '🖼️',
+                png: '🖼️', gif: '🖼️'
+            };
+            return icons[ext] || '📎';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function previewImage(url) {
+            document.getElementById('modalImage').src = url;
+            document.getElementById('imageModal').style.display = 'block';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (text && currentAdmin && selectedCustomerId) {
+                const message = {
+                    type: 'text',
+                    text: text,
+                    senderId: currentAdmin.id,
+                    senderName: currentAdmin.name,
+                    senderRole: 'admin',
+                    recipientId: selectedCustomerId,
+                    timestamp: Date.now()
+                };
+
+                messagesRef.push(message);
+                input.value = '';
+            }
+        }
+
+        function uploadFile(input) {
+            const file = input.files[0];
+            if (!file || !currentAdmin || !selectedCustomerId) {
+                alert('Pilih customer terlebih dahulu!');
+                return;
+            }
+
+            // Validasi ukuran file (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Ukuran file maksimal 10MB');
+                return;
+            }
+
+            // Tampilkan progress bar
+            document.getElementById('uploadFileName').textContent = file.name;
+            document.getElementById('uploadProgress').style.display = 'flex';
+
+            // Buat reference di storage
+            const fileName = `${Date.now()}_${file.name}`;
+            const storageRef = storage.ref(`chat-files/${fileName}`);
+
+            // Upload file
+            currentUploadTask = storageRef.put(file);
+
+            currentUploadTask.on('state_changed',
+                (snapshot) => {
+                    // Progress
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('uploadPercentage').textContent = Math.round(progress) + '%';
+                },
+                (error) => {
+                    // Error
+                    console.error('Upload error:', error);
+                    alert('Gagal upload file: ' + error.message);
+                    document.getElementById('uploadProgress').style.display = 'none';
+                    currentUploadTask = null;
+                },
+                () => {
+                    // Sukses
+                    currentUploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+                        const message = {
+                            type: file.type.startsWith('image/') ? 'image' : 'file',
+                            fileName: file.name,
+                            fileSize: file.size,
+                            fileUrl: downloadURL,
+                            senderId: currentAdmin.id,
+                            senderName: currentAdmin.name,
+                            senderRole: 'admin',
+                            recipientId: selectedCustomerId,
+                            timestamp: Date.now()
+                        };
+
+                        messagesRef.push(message);
+                        document.getElementById('uploadProgress').style.display = 'none';
+                        input.value = '';
+                        currentUploadTask = null;
+                    });
+                }
+            );
+        }
+
+        function cancelUpload() {
+            if (currentUploadTask) {
+                currentUploadTask.cancel();
+                currentUploadTask = null;
+                document.getElementById('uploadProgress').style.display = 'none';
+            }
+        }
+
+        function clearChat() {
+            if (selectedCustomerId && confirm('Hapus semua pesan dengan customer ini?')) {
+                // Implementasi clear chat (opsional)
+                alert('Fitur clear chat akan segera tersedia');
+            }
+        }
+
+        function refreshChat() {
+            if (selectedCustomerId) {
+                document.getElementById('chatMessages').innerHTML = '';
+                messagesRef.once('value', (snapshot) => {
+                    snapshot.forEach((childSnapshot) => {
+                        const message = childSnapshot.val();
+                        if (message.senderId === selectedCustomerId || 
+                            (message.senderRole === 'admin' && message.recipientId === selectedCustomerId)) {
+                            displayMessage(message);
+                        }
+                    });
+                });
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
